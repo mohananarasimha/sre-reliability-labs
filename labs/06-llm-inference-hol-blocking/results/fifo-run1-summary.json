@@ -1,0 +1,117 @@
+{
+  "policy": "fifo",
+  "run": 1,
+  "seed": 6,
+  "requests": 315,
+  "long_requests": 56,
+  "max_late_send_s": 0.056,
+  "overall": {
+    "short": {
+      "requests": 259,
+      "good": 62,
+      "good_pct": 23.94,
+      "outcomes": {
+        "abandoned": 195,
+        "ok": 64
+      },
+      "ttft_p50_s": 0.029,
+      "ttft_p99_s": 1.468
+    },
+    "long": {
+      "requests": 56,
+      "good": 18,
+      "good_pct": 32.14,
+      "outcomes": {
+        "abandoned": 10,
+        "ok": 46
+      },
+      "ttft_p50_s": 7.011,
+      "ttft_p99_s": 9.99
+    }
+  },
+  "phases": {
+    "before": {
+      "short": {
+        "requests": 53,
+        "good": 53,
+        "good_pct": 100.0,
+        "outcomes": {
+          "ok": 53
+        },
+        "ttft_p50_s": 0.028,
+        "ttft_p99_s": 0.784
+      },
+      "long": {
+        "requests": 7,
+        "good": 7,
+        "good_pct": 100.0,
+        "outcomes": {
+          "ok": 7
+        },
+        "ttft_p50_s": 0.043,
+        "ttft_p99_s": 0.747
+      }
+    },
+    "burst": {
+      "short": {
+        "requests": 74,
+        "good": 9,
+        "good_pct": 12.16,
+        "outcomes": {
+          "abandoned": 63,
+          "ok": 11
+        },
+        "ttft_p50_s": 0.465,
+        "ttft_p99_s": 1.468
+      },
+      "long": {
+        "requests": 14,
+        "good": 11,
+        "good_pct": 78.57,
+        "outcomes": {
+          "abandoned": 1,
+          "ok": 13
+        },
+        "ttft_p50_s": 3.939,
+        "ttft_p99_s": 9.99
+      }
+    },
+    "after": {
+      "short": {
+        "requests": 132,
+        "good": 0,
+        "good_pct": 0.0,
+        "outcomes": {
+          "abandoned": 132
+        },
+        "ttft_p50_s": null,
+        "ttft_p99_s": null
+      },
+      "long": {
+        "requests": 35,
+        "good": 0,
+        "good_pct": 0.0,
+        "outcomes": {
+          "abandoned": 9,
+          "ok": 26
+        },
+        "ttft_p50_s": 8.203,
+        "ttft_p99_s": 9.837
+      }
+    }
+  },
+  "short_recovery_s_after_burst": null,
+  "engine": {
+    "admitted": 315,
+    "rejected_429": 0,
+    "completed": 315,
+    "dropped_in_queue": 0,
+    "cancelled_running": 0,
+    "tokens_delivered": 51200,
+    "tokens_wasted": 22720,
+    "wasted_pct": 30.74,
+    "max_queued": 42,
+    "max_predicted_wait_s": 15.501,
+    "stats_samples": 105
+  }
+}
