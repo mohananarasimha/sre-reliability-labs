@@ -64,6 +64,11 @@ jobs:
           shared/loadgen/.venv/bin/ruff check --select E,F,I,UP,B,S labs/05-retry-storm-metastability/app labs/05-retry-storm-metastability/summarize.py
           bash -n labs/05-retry-storm-metastability/run-experiment.sh
 
+      - name: Lint Lab 06 Python and shell files
+        run: |
+          shared/loadgen/.venv/bin/ruff check --select E,F,I,UP,B,S labs/06-llm-inference-hol-blocking/app labs/06-llm-inference-hol-blocking/summarize.py
+          bash -n labs/06-llm-inference-hol-blocking/run-experiment.sh
+
       - name: Test loadgen with pytest
         working-directory: shared/loadgen
         run: uv run pytest -v
@@ -79,3 +84,6 @@ jobs:
 
       - name: Validate Lab 05 compose config
         run: docker compose --profile client -f labs/05-retry-storm-metastability/docker-compose.yml config -q
+
+      - name: Validate Lab 06 compose config
+        run: docker compose --profile client -f labs/06-llm-inference-hol-blocking/docker-compose.yml config -q

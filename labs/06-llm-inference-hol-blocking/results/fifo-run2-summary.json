@@ -1,0 +1,115 @@
+{
+  "policy": "fifo",
+  "run": 2,
+  "seed": 7,
+  "requests": 341,
+  "long_requests": 51,
+  "max_late_send_s": 0.003,
+  "overall": {
+    "short": {
+      "requests": 290,
+      "good": 81,
+      "good_pct": 27.93,
+      "outcomes": {
+        "abandoned": 179,
+        "ok": 111
+      },
+      "ttft_p50_s": 0.227,
+      "ttft_p99_s": 2.965
+    },
+    "long": {
+      "requests": 51,
+      "good": 32,
+      "good_pct": 62.75,
+      "outcomes": {
+        "ok": 51
+      },
+      "ttft_p50_s": 2.437,
+      "ttft_p99_s": 9.123
+    }
+  },
+  "phases": {
+    "before": {
+      "short": {
+        "requests": 62,
+        "good": 62,
+        "good_pct": 100.0,
+        "outcomes": {
+          "ok": 62
+        },
+        "ttft_p50_s": 0.029,
+        "ttft_p99_s": 0.847
+      },
+      "long": {
+        "requests": 13,
+        "good": 13,
+        "good_pct": 100.0,
+        "outcomes": {
+          "ok": 13
+        },
+        "ttft_p50_s": 0.044,
+        "ttft_p99_s": 0.473
+      }
+    },
+    "burst": {
+      "short": {
+        "requests": 81,
+        "good": 1,
+        "good_pct": 1.23,
+        "outcomes": {
+          "abandoned": 79,
+          "ok": 2
+        },
+        "ttft_p50_s": 1.232,
+        "ttft_p99_s": 1.232
+      },
+      "long": {
+        "requests": 8,
+        "good": 6,
+        "good_pct": 75.0,
+        "outcomes": {
+          "ok": 8
+        },
+        "ttft_p50_s": 4.418,
+        "ttft_p99_s": 7.156
+      }
+    },
+    "after": {
+      "short": {
+        "requests": 147,
+        "good": 18,
+        "good_pct": 12.24,
+        "outcomes": {
+          "abandoned": 100,
+          "ok": 47
+        },
+        "ttft_p50_s": 1.446,
+        "ttft_p99_s": 2.979
+      },
+      "long": {
+        "requests": 30,
+        "good": 13,
+        "good_pct": 43.33,
+        "outcomes": {
+          "ok": 30
+        },
+        "ttft_p50_s": 5.098,
+        "ttft_p99_s": 9.123
+      }
+    }
+  },
+  "short_recovery_s_after_burst": 50.0,
+  "engine": {
+    "admitted": 341,
+    "rejected_429": 0,
+    "completed": 340,
+    "dropped_in_queue": 0,
+    "cancelled_running": 0,
+    "tokens_delivered": 59312,
+    "tokens_wasted": 11456,
+    "wasted_pct": 16.19,
+    "max_queued": 41,
+    "max_predicted_wait_s": 12.307,
+    "stats_samples": 97
+  }
+}

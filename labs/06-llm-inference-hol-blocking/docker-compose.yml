@@ -1,0 +1,64 @@
+name: sre-lab06
+
+x-hardening: &hardening
+  image: sre-lab06-app:local
+  read_only: true
+  tmpfs:
+    - /tmp:size=16m,nosuid,nodev
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  cpus: "1.0"
+  mem_limit: 256m
+  memswap_limit: 256m
+
+services:
+  engine:
+    <<: *hardening
+    build:
+      context: ./app
+    container_name: sre-lab06-engine
+    command: ["python3", "/app/engine.py"]
+    environment:
+      POLICY: "${POLICY:-fifo}"
+      SLOTS: "8"
+      TPOT_MS: "10"
+      PREFILL_BASE_MS: "10"
+      PREFILL_MS_PER_1K: "20"
+      ADMIT_MAX_WAIT_S: "1.0"
+    ports:
+      - "127.0.0.1:8087:8080"
+    healthcheck:
+      test:
+        - "CMD"
+        - "python"
+        - "-c"
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"
+      interval: 2s
+      timeout: 2s
+      retries: 15
+      start_period: 2s
+
+  loadclient:
+    <<: *hardening
+    profiles: ["client"]
+    container_name: sre-lab06-loadclient
+    command: ["python3", "/app/loadclient.py"]
+    environment:
+      TARGET_URL: "http://engine:8080/v1/chat/completions"
+      DURATION_S: "90"
+      BASE_RPS: "3.0"
+      BURST_RPS: "6.0"
+      BURST_AT_S: "20"
+      BURST_S: "15"
+      LONG_SHARE: "0.15"
+      SHORT_TOKENS: "64"
+      LONG_TOKENS: "1024"
+      SHORT_FIRST_TOKEN_DEADLINE_S: "3"
+      LONG_FIRST_TOKEN_DEADLINE_S: "10"
+      TOTAL_TIMEOUT_S: "60"
+      SEED: "${SEED:-6}"
+    depends_on:
+      engine:
+        condition: service_healthy
