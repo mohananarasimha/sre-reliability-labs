@@ -36,6 +36,14 @@ if [[ "${actual_policy}" != "${POLICY}" ]]; then
   echo "[lab05] ERROR: frontend reports policy=${actual_policy}, expected ${POLICY}" >&2
   exit 1
 fi
+expected_timeout="${QUEUE_TIMEOUT_MS:-0}"
+actual_timeout="$(curl -fsS http://127.0.0.1:8086/stats | python3 -c 'import json,sys; print(json.load(sys.stdin)["queue_timeout_ms"])')"
+python3 - "${actual_timeout}" "${expected_timeout}" <<'PY'
+import sys
+got, want = float(sys.argv[1]), float(sys.argv[2])
+if got != want:
+    sys.exit(f"[lab05] ERROR: backend queue_timeout_ms={got}, expected {want}")
+PY
 
 : > "${CLIENT_LOG}"
 : > "${STATS_LOG}"
@@ -87,7 +95,7 @@ cleanup
 trap - EXIT
 
 cat > "${META_JSON}" <<EOF
-{"policy": "${POLICY}", "run_id": ${RUN_ID}, "start_epoch": ${START_EPOCH}, "trigger_epoch": ${TRIGGER_EPOCH},
+{"policy": "${POLICY}", "queue_timeout_ms": ${QUEUE_TIMEOUT_MS:-0}, "run_id": ${RUN_ID}, "start_epoch": ${START_EPOCH}, "trigger_epoch": ${TRIGGER_EPOCH},
  "trigger_at_s": ${TRIGGER_AT_S}, "trigger_extra_ms": ${TRIGGER_EXTRA_MS}, "trigger_seconds": ${TRIGGER_SECONDS},
  "duration_s": ${DURATION_S}}
 EOF

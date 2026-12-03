@@ -1,0 +1,144 @@
+{
+  "policy": "naive",
+  "queue_timeout_ms": 200,
+  "run_id": 2,
+  "trigger": "+300ms for 10s at t=20s",
+  "trigger_fired_at_s": 20.08,
+  "phases": {
+    "baseline": {
+      "ok": 2400,
+      "total": 2400,
+      "success_pct": 100.0
+    },
+    "trigger": {
+      "ok": 29,
+      "total": 1200,
+      "success_pct": 2.42
+    },
+    "after_trigger": {
+      "ok": 1381,
+      "total": 7200,
+      "success_pct": 19.18
+    },
+    "last_30s": {
+      "ok": 673,
+      "total": 3600,
+      "success_pct": 18.69
+    }
+  },
+  "recovered_at_s": null,
+  "recovery_after_trigger_end_s": null,
+  "amplification": {
+    "after_trigger": {
+      "frontend_requests": 7198,
+      "backend_attempts": 26777,
+      "attempts_per_request": 3.72,
+      "backend_rejected_503": 13,
+      "backend_expired": 16119,
+      "budget_denied": 0
+    },
+    "last_30s": {
+      "frontend_requests": 3610,
+      "backend_attempts": 13478,
+      "attempts_per_request": 3.73,
+      "backend_rejected_503": 0,
+      "backend_expired": 7841,
+      "budget_denied": 0
+    }
+  },
+  "backend_waiting_max": 500,
+  "backend_waiting_at_end": 59,
+  "late_sends_total": 0,
+  "timeline_5s": [
+    {
+      "t": "0-4",
+      "success_pct": 100.0,
+      "backend_waiting": 0
+    },
+    {
+      "t": "5-9",
+      "success_pct": 100.0,
+      "backend_waiting": 0
+    },
+    {
+      "t": "10-14",
+      "success_pct": 100.0,
+      "backend_waiting": 0
+    },
+    {
+      "t": "15-19",
+      "success_pct": 100.0,
+      "backend_waiting": 0
+    },
+    {
+      "t": "20-24",
+      "success_pct": 2.0,
+      "backend_waiting": 419
+    },
+    {
+      "t": "25-29",
+      "success_pct": 2.83,
+      "backend_waiting": 500
+    },
+    {
+      "t": "30-34",
+      "success_pct": 21.17,
+      "backend_waiting": 92
+    },
+    {
+      "t": "35-39",
+      "success_pct": 17.17,
+      "backend_waiting": 86
+    },
+    {
+      "t": "40-44",
+      "success_pct": 18.83,
+      "backend_waiting": 93
+    },
+    {
+      "t": "45-49",
+      "success_pct": 21.17,
+      "backend_waiting": 91
+    },
+    {
+      "t": "50-54",
+      "success_pct": 20.0,
+      "backend_waiting": 89
+    },
+    {
+      "t": "55-59",
+      "success_pct": 19.67,
+      "backend_waiting": 91
+    },
+    {
+      "t": "60-64",
+      "success_pct": 20.0,
+      "backend_waiting": 85
+    },
+    {
+      "t": "65-69",
+      "success_pct": 18.17,
+      "backend_waiting": 92
+    },
+    {
+      "t": "70-74",
+      "success_pct": 18.67,
+      "backend_waiting": 87
+    },
+    {
+      "t": "75-79",
+      "success_pct": 17.0,
+      "backend_waiting": 93
+    },
+    {
+      "t": "80-84",
+      "success_pct": 16.83,
+      "backend_waiting": 94
+    },
+    {
+      "t": "85-89",
+      "success_pct": 21.5,
+      "backend_waiting": 83
+    }
+  ]
+}

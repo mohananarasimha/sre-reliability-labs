@@ -35,6 +35,7 @@ services:
       SERVICE_MS: "20"
       CONCURRENCY: "4"
       MAX_QUEUE: "500"
+      QUEUE_TIMEOUT_MS: "${QUEUE_TIMEOUT_MS:-0}"
     ports:
       - "127.0.0.1:8086:8080"
     healthcheck: *healthcheck
