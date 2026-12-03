@@ -32,6 +32,7 @@ Each lab captures deterministic client-side latency/error reports from `shared/l
 | 04 | [`04-k8s-drain-traffic-blackhole`](labs/04-k8s-drain-traffic-blackhole/README.md) | `kind` | Async EndpointSlice/kube-proxy propagation dropping requests during rollouts | Complete |
 | 05 | [`05-retry-storm-metastability`](labs/05-retry-storm-metastability/README.md) | Docker Compose | Retry amplification holding a recovered backend in metastable overload; jitter alone vs. a retry budget | Complete |
 | 06 | [`06-llm-inference-hol-blocking`](labs/06-llm-inference-hol-blocking/README.md) | Docker Compose | Streaming inference server with fixed decode slots: head-of-line blocking, generating for departed clients, and token-backlog 429 admission | Complete |
+| 07 | [`07-queue-timeout`](labs/07-queue-timeout/README.md) | Docker Compose | Same retry storm as Lab 05, but the backend discards requests that have already waited out the caller's attempt timeout | Complete |
 
 ## Architecture
 

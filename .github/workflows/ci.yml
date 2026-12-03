@@ -63,6 +63,7 @@ jobs:
         run: |
           shared/loadgen/.venv/bin/ruff check --select E,F,I,UP,B,S labs/05-retry-storm-metastability/app labs/05-retry-storm-metastability/summarize.py
           bash -n labs/05-retry-storm-metastability/run-experiment.sh
+          bash -n labs/07-queue-timeout/run-experiment.sh
 
       - name: Lint Lab 06 Python and shell files
         run: |

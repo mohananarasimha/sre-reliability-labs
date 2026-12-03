@@ -2,8 +2,11 @@
 
 Capacity is CONCURRENCY / SERVICE_MS. Requests beyond the worker pool wait in a
 queue of at most MAX_QUEUE; above that the backend answers 503 immediately.
-Admitted requests are always processed to completion, even if the caller has
-already given up - like most real servers, this one cannot see abandonment.
+Admitted requests are processed to completion even if the caller has already
+given up, unless QUEUE_TIMEOUT_MS is set. Then a worker that picks up a request
+which has already waited that long discards it instead of doing the service
+work. The timeout matches the caller's attempt timeout; it is not a change to
+capacity, queue length, or the retry policy.
 
 POST /admin/slow?ms=N&seconds=S adds N ms to every request that *starts* service
 in the next S seconds, then reverts on its own (no external timer needed).
@@ -22,6 +25,8 @@ PORT = int(os.getenv("PORT", "8080"))
 SERVICE_MS = float(os.getenv("SERVICE_MS", "20"))
 CONCURRENCY = int(os.getenv("CONCURRENCY", "4"))
 MAX_QUEUE = int(os.getenv("MAX_QUEUE", "500"))
+# 0 keeps the original behavior: every admitted request is served.
+QUEUE_TIMEOUT_MS = float(os.getenv("QUEUE_TIMEOUT_MS", "0"))
 
 _workers = threading.BoundedSemaphore(CONCURRENCY)
 _lock = threading.Lock()
@@ -31,6 +36,7 @@ _stats = {
     "admitted_total": 0,
     "rejected_total": 0,
     "completed_total": 0,
+    "expired_total": 0,
     "write_failed_total": 0,
 }
 _slow = {"extra_ms": 0.0, "until": 0.0}
@@ -70,6 +76,7 @@ class Handler(BaseHTTPRequestHandler):
                 snap["slow_active"] = time.monotonic() < _slow["until"]
             snap["capacity_rps"] = CONCURRENCY * 1000.0 / SERVICE_MS
             snap["max_queue"] = MAX_QUEUE
+            snap["queue_timeout_ms"] = QUEUE_TIMEOUT_MS
             self._json(200, snap)
         elif path == "/work":
             self._work()
@@ -89,18 +96,25 @@ class Handler(BaseHTTPRequestHandler):
             self._json(503, {"error": "queue full"})
             return
 
+        enqueued_at = time.monotonic()
         with _workers:
             with _lock:
                 _stats["waiting"] -= 1
                 _stats["in_service"] += 1
+                waited_ms = (time.monotonic() - enqueued_at) * 1000.0
+                expired = QUEUE_TIMEOUT_MS > 0 and waited_ms >= QUEUE_TIMEOUT_MS
             try:
-                time.sleep(_service_seconds())
+                if not expired:
+                    time.sleep(_service_seconds())
             finally:
                 with _lock:
                     _stats["in_service"] -= 1
-                    _stats["completed_total"] += 1
+                    _stats["expired_total" if expired else "completed_total"] += 1
         try:
-            self._json(200, {"ok": True})
+            if expired:
+                self._json(503, {"error": "queue timeout"})
+            else:
+                self._json(200, {"ok": True})
         except (BrokenPipeError, ConnectionResetError):
             with _lock:
                 _stats["write_failed_total"] += 1
@@ -134,7 +148,8 @@ class Server(ThreadingHTTPServer):
 if __name__ == "__main__":
     print(
         f"backend: capacity={CONCURRENCY * 1000.0 / SERVICE_MS:.0f} rps "
-        f"(concurrency={CONCURRENCY}, service_ms={SERVICE_MS}), max_queue={MAX_QUEUE}",
+        f"(concurrency={CONCURRENCY}, service_ms={SERVICE_MS}), max_queue={MAX_QUEUE}, "
+        f"queue_timeout_ms={QUEUE_TIMEOUT_MS}",
         flush=True,
     )
     Server((os.getenv("BIND_HOST", ""), PORT), Handler).serve_forever()

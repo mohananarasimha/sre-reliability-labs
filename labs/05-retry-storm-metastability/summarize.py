@@ -32,7 +32,7 @@ def _stat_at(stats: list[dict], start: float, t: float) -> dict | None:
 
 
 def _delta(a: dict | None, b: dict | None, side: str, key: str) -> int | None:
-    if not a or not b:
+    if not a or not b or key not in a[side] or key not in b[side]:
         return None
     return b[side][key] - a[side][key]
 
@@ -85,6 +85,7 @@ def main() -> None:
             "backend_attempts": attempts,
             "attempts_per_request": round(attempts / reqs, 2) if reqs else None,
             "backend_rejected_503": _delta(a, b, "backend", "rejected_total"),
+            "backend_expired": _delta(a, b, "backend", "expired_total"),
             "budget_denied": _delta(a, b, "frontend", "budget_denied_total"),
         }
 
@@ -95,6 +96,7 @@ def main() -> None:
     ]
     summary = {
         "policy": meta["policy"],
+        "queue_timeout_ms": meta.get("queue_timeout_ms", 0),
         "run_id": meta["run_id"],
         "trigger": (
             f"+{meta['trigger_extra_ms']}ms for {meta['trigger_seconds']}s at t={trig}s"

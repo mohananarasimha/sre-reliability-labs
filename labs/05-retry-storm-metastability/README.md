@@ -99,5 +99,5 @@ Recovery after a fault depends on whether retry volume fits in the spare capacit
 - One frontend instance. The budget is per process. With many frontends, each still caps its own retry ratio, but that fleet-wide behaviour was not tested here.
 - Two trials per policy, one load level (60%), one trigger size (+300 ms for 10 s). The load and trigger size at which naive retries do recover were not measured.
 - "Not within 60 s" is what was observed, not "never". Stopping the load would end it; the queue was already draining by the final sample after the client stopped.
-- Other ways to break the loop were not tested: dropping queued requests whose caller has already timed out (deadline propagation or a queue timeout), LIFO queueing, or admission control on the backend.
+- A queue timeout was measured later, in [Lab 07](../07-queue-timeout/README.md): with naive retries still on, discarding requests that had already waited 200 ms raised success after the trigger from about 2% to about 19% and let the queue fall from 500 to around 90. It did not recover to 99%. LIFO queueing and admission control on the backend were not tested.
 - Service time is a `time.sleep` in Python, not CPU work; measured saturated throughput was ~192/s against the 200/s nominal.
