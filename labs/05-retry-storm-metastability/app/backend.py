@@ -27,6 +27,9 @@ CONCURRENCY = int(os.getenv("CONCURRENCY", "4"))
 MAX_QUEUE = int(os.getenv("MAX_QUEUE", "500"))
 # 0 keeps the original behavior: every admitted request is served.
 QUEUE_TIMEOUT_MS = float(os.getenv("QUEUE_TIMEOUT_MS", "0"))
+# 0 admits until MAX_QUEUE. Above 0, a request is refused up front when the
+# queue already implies a wait at least this long, at the current service time.
+ADMIT_MAX_WAIT_MS = float(os.getenv("ADMIT_MAX_WAIT_MS", "0"))
 
 _workers = threading.BoundedSemaphore(CONCURRENCY)
 _lock = threading.Lock()
@@ -35,6 +38,7 @@ _stats = {
     "in_service": 0,
     "admitted_total": 0,
     "rejected_total": 0,
+    "shed_total": 0,
     "completed_total": 0,
     "expired_total": 0,
     "write_failed_total": 0,
@@ -77,6 +81,7 @@ class Handler(BaseHTTPRequestHandler):
             snap["capacity_rps"] = CONCURRENCY * 1000.0 / SERVICE_MS
             snap["max_queue"] = MAX_QUEUE
             snap["queue_timeout_ms"] = QUEUE_TIMEOUT_MS
+            snap["admit_max_wait_ms"] = ADMIT_MAX_WAIT_MS
             self._json(200, snap)
         elif path == "/work":
             self._work()
@@ -85,15 +90,18 @@ class Handler(BaseHTTPRequestHandler):
 
     def _work(self) -> None:
         with _lock:
-            if _stats["waiting"] >= MAX_QUEUE:
-                _stats["rejected_total"] += 1
+            extra = _slow["extra_ms"] if time.monotonic() < _slow["until"] else 0.0
+            expected_ms = _stats["waiting"] * (SERVICE_MS + extra) / CONCURRENCY
+            shed = ADMIT_MAX_WAIT_MS > 0 and expected_ms >= ADMIT_MAX_WAIT_MS
+            if shed or _stats["waiting"] >= MAX_QUEUE:
+                _stats["shed_total" if shed else "rejected_total"] += 1
                 admitted = False
             else:
                 _stats["waiting"] += 1
                 _stats["admitted_total"] += 1
                 admitted = True
         if not admitted:
-            self._json(503, {"error": "queue full"})
+            self._json(503, {"error": "shed" if shed else "queue full"})
             return
 
         enqueued_at = time.monotonic()
@@ -149,7 +157,7 @@ if __name__ == "__main__":
     print(
         f"backend: capacity={CONCURRENCY * 1000.0 / SERVICE_MS:.0f} rps "
         f"(concurrency={CONCURRENCY}, service_ms={SERVICE_MS}), max_queue={MAX_QUEUE}, "
-        f"queue_timeout_ms={QUEUE_TIMEOUT_MS}",
+        f"queue_timeout_ms={QUEUE_TIMEOUT_MS}, admit_max_wait_ms={ADMIT_MAX_WAIT_MS}",
         flush=True,
     )
     Server((os.getenv("BIND_HOST", ""), PORT), Handler).serve_forever()

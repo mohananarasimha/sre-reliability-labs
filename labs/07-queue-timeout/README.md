@@ -67,5 +67,5 @@ Throwing away work whose caller is already gone is not the same as doing less wo
 - The no-timeout numbers are Lab 05's, from earlier runs of the same stack. This lab did not repeat them.
 - Two runs, one timeout (200 ms, equal to the attempt timeout), one load, one trigger. No other timeout was tried.
 - A request is discarded only after a worker takes it, and only based on queue wait. A request that waited 100 ms and then hits the 320 ms slow service is still served.
-- The frontend treats the discard 503 as a failed attempt and retries it immediately. Coupling the timeout to "do not retry this" was not tested.
+- The frontend treats the discard 503 as a failed attempt and retries it immediately. Coupling the timeout to "do not retry this" was not tested. [Lab 08](../08-admission/README.md) is the other end of the same idea: refuse the request before it waits. With naive retries still on, that held the queue at about 40 and left success after the trigger at about 3%.
 - Service time is `time.sleep`, as in Lab 05. One frontend process.
