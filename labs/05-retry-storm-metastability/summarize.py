@@ -86,6 +86,7 @@ def main() -> None:
             "attempts_per_request": round(attempts / reqs, 2) if reqs else None,
             "backend_rejected_503": _delta(a, b, "backend", "rejected_total"),
             "backend_expired": _delta(a, b, "backend", "expired_total"),
+            "backend_shed": _delta(a, b, "backend", "shed_total"),
             "budget_denied": _delta(a, b, "frontend", "budget_denied_total"),
         }
 
@@ -97,6 +98,7 @@ def main() -> None:
     summary = {
         "policy": meta["policy"],
         "queue_timeout_ms": meta.get("queue_timeout_ms", 0),
+        "admit_max_wait_ms": meta.get("admit_max_wait_ms", 0),
         "run_id": meta["run_id"],
         "trigger": (
             f"+{meta['trigger_extra_ms']}ms for {meta['trigger_seconds']}s at t={trig}s"
