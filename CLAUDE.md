@@ -40,3 +40,12 @@ Before finalizing changes:
 
 - Use concise, descriptive commit messages scoped to a single cohesive change (e.g., `feat(lab01): add cgroup CPU throttling lab`).
 - Verify `git status` is clean of `.venv/`, `tmp/`, and generated `prometheus/targets/*.json` files before committing.
+- Commit subjects are short and have no trailing period, scoped the way the history is (`lab07: ...`).
+- `main` is squash-merged. With a single commit, GitHub uses that commit's subject instead of the PR title, so merge with `gh pr merge <N> --squash --subject "<PR title> (#<N>)"`.
+
+## Experiment Write-ups
+
+- Run the control on the same code and the same day as the treatment. If that was not possible, say so in RESULT and LIMITATIONS.
+- A threshold that is compared to a caller's deadline has to leave time for the work that still happens after it (service time, the requests already in service). Write the arithmetic in SETUP.
+- Raw artifacts from different labs or settings must not share a path. Lab 05's runner takes `RUN_LABEL` for this.
+- Every number in a README comes from a file the runner writes or from a calculation shown in the README. Say which numbers come from uncommitted raw files.
