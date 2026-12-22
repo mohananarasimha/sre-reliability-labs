@@ -61,10 +61,13 @@ jobs:
 
       - name: Lint Lab 05 Python and shell files
         run: |
-          shared/loadgen/.venv/bin/ruff check --select E,F,I,UP,B,S labs/05-retry-storm-metastability/app labs/05-retry-storm-metastability/summarize.py
+          shared/loadgen/.venv/bin/ruff check --select E,F,I,UP,B,S labs/05-retry-storm-metastability/app labs/05-retry-storm-metastability/{summarize,test_summarize}.py
           bash -n labs/05-retry-storm-metastability/run-experiment.sh
           bash -n labs/07-queue-timeout/run-experiment.sh
           bash -n labs/08-admission/run-experiment.sh
+
+      - name: Test Lab 05 evidence summarizer
+        run: shared/loadgen/.venv/bin/pytest labs/05-retry-storm-metastability/test_summarize.py
 
       - name: Lint Lab 06 Python and shell files
         run: |

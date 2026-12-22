@@ -102,6 +102,7 @@ wait "${CLIENT_PID}"
 sleep 1.5
 cleanup
 trap - EXIT
+compose down >/dev/null
 
 cat > "${META_JSON}" <<EOF
 {"policy": "${POLICY}", "queue_timeout_ms": ${QUEUE_TIMEOUT_MS:-0}, "admit_max_wait_ms": ${ADMIT_MAX_WAIT_MS:-0}, "run_id": ${RUN_ID}, "start_epoch": ${START_EPOCH}, "trigger_epoch": ${TRIGGER_EPOCH},
@@ -112,5 +113,4 @@ EOF
 python3 "${SCRIPT_DIR}/summarize.py" --meta "${META_JSON}" --client "${CLIENT_LOG}" \
   --stats "${STATS_LOG}" --out "${SUMMARY_JSON}"
 
-compose down >/dev/null
 echo "[lab05] Artifacts: ${PREFIX}-*"
