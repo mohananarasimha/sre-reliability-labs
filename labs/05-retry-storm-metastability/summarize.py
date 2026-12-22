@@ -37,6 +37,19 @@ def _delta(a: dict | None, b: dict | None, side: str, key: str) -> int | None:
     return b[side][key] - a[side][key]
 
 
+def _client_timeline(rows: list[dict], duration: int) -> list[dict]:
+    """Require one bucket for every scheduled second before reporting recovery."""
+    if any(type(row["sec"]) is not int for row in rows):
+        raise ValueError("client bucket seconds must be integers")
+    ordered = sorted(rows, key=lambda row: row["sec"])
+    if [row["sec"] for row in ordered] != list(range(duration)):
+        raise ValueError(
+            "client timeline must contain exactly one bucket for each second "
+            f"0–{duration - 1}"
+        )
+    return ordered
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--meta", type=Path, required=True)
@@ -46,12 +59,16 @@ def main() -> None:
     args = ap.parse_args()
 
     meta = json.loads(args.meta.read_text())
-    client = [r for r in _load_jsonl(args.client) if "sec" in r]
+    duration = meta["duration_s"]
+    try:
+        client_rows = [r for r in _load_jsonl(args.client) if "sec" in r]
+        client = _client_timeline(client_rows, duration)
+    except ValueError as exc:
+        ap.error(str(exc))
     stats = _load_jsonl(args.stats)
     start = meta["start_epoch"]
     trig = meta["trigger_at_s"]
     trig_end = trig + meta["trigger_seconds"]
-    duration = meta["duration_s"]
 
     phases = {
         "baseline": [r for r in client if r["sec"] < trig],
@@ -65,7 +82,7 @@ def main() -> None:
         phase_summary[name] = {"ok": ok, "total": total, "success_pct": _pct(ok, total)}
 
     recovered_at = None
-    after = sorted(phases["after_trigger"], key=lambda r: r["sec"])
+    after = phases["after_trigger"]
     for i in range(len(after) - RECOVERY_WINDOW_S + 1):
         window = after[i : i + RECOVERY_WINDOW_S]
         if all(r["total"] and r["ok"] / r["total"] >= RECOVERY_SUCCESS for r in window):
